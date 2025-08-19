@@ -1,0 +1,78 @@
+--// Config
+local DURATION = 120 -- số giây đếm ngược
+local START_TEXT_FORMAT = "Lucky buff starts in %ds"
+local DONE_TEXT = "Lucky buff started!"
+
+--// Tạo ScreenGui
+local player = game:GetService("Players").LocalPlayer
+local gui = Instance.new("ScreenGui")
+gui.Name = "LuckyBuffCountdownGui"
+gui.ResetOnSpawn = false
+gui.Parent = player:WaitForChild("PlayerGui")
+
+--// Khung chính (đen, bo tròn, giữa màn hình)
+local frame = Instance.new("Frame")
+frame.Name = "Container"
+frame.BackgroundColor3 = Color3.fromRGB(0,0,0)
+frame.BackgroundTransparency = 0.2
+frame.AnchorPoint = Vector2.new(0.5, 0.5)
+frame.Position = UDim2.fromScale(0.5, 0.5)
+frame.Size = UDim2.fromOffset(420, 100)
+frame.Parent = gui
+
+-- Bo tròn
+local corner = Instance.new("UICorner")
+corner.CornerRadius = UDim.new(0, 20)
+corner.Parent = frame
+
+-- Viền nhẹ (tùy chọn)
+local stroke = Instance.new("UIStroke")
+stroke.Thickness = 2
+stroke.Transparency = 0.3
+stroke.Color = Color3.fromRGB(255,255,255)
+stroke.Parent = frame
+
+-- Padding
+local padding = Instance.new("UIPadding")
+padding.PaddingTop = UDim.new(0, 16)
+padding.PaddingBottom = UDim.new(0, 16)
+padding.PaddingLeft = UDim.new(0, 20)
+padding.PaddingRight = UDim.new(0, 20)
+padding.Parent = frame
+
+-- Nhãn chữ
+local label = Instance.new("TextLabel")
+label.Name = "CountdownLabel"
+label.BackgroundTransparency = 1
+label.Size = UDim2.fromScale(1, 1)
+label.Font = Enum.Font.GothamBold
+label.TextColor3 = Color3.fromRGB(255,255,255)
+label.TextScaled = true
+label.Text = string.format(START_TEXT_FORMAT, DURATION)
+label.Parent = frame
+
+-- Giới hạn cỡ chữ
+local textLimit = Instance.new("UITextSizeConstraint")
+textLimit.MaxTextSize = 48
+textLimit.MinTextSize = 14
+textLimit.Parent = label
+
+-- Giữ tỉ lệ khung
+local aspect = Instance.new("UIAspectRatioConstraint")
+aspect.AspectRatio = 4.2 -- 420x100
+aspect.Parent = frame
+
+-- Đếm ngược
+task.spawn(function()
+	local t = DURATION
+	while t > 0 do
+		label.Text = string.format(START_TEXT_FORMAT, t)
+		task.wait(1)
+		t -= 1
+	end
+
+	-- Khi đếm xong -> hiển thị xong rồi xoá luôn
+	label.Text = DONE_TEXT
+	task.wait(0.5) -- giữ 0.5s rồi xoá
+	gui:Destroy()
+end)
